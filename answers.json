@@ -1,0 +1,186 @@
+{
+  "Q1_7th_highest_IMPS_debit": {
+    "sql": "SELECT DISTINCT txn_amt AS debit_amount\nFROM transactions\nWHERE narration = 'IMPS' AND txn_type = 'DEBIT'\nORDER BY txn_amt DESC\nLIMIT 1 OFFSET 6;",
+    "result": [
+      {
+        "debit_amount": 9525
+      }
+    ]
+  },
+  "Q1_context_top10_IMPS_debits": [
+    {
+      "debit_amount": 9987
+    },
+    {
+      "debit_amount": 9887
+    },
+    {
+      "debit_amount": 9872
+    },
+    {
+      "debit_amount": 9863
+    },
+    {
+      "debit_amount": 9743
+    },
+    {
+      "debit_amount": 9566
+    },
+    {
+      "debit_amount": 9525
+    },
+    {
+      "debit_amount": 9450
+    },
+    {
+      "debit_amount": 9434
+    },
+    {
+      "debit_amount": 9337
+    }
+  ],
+  "Q2_txns_category_wise": {
+    "sql": "SELECT narration AS category, COUNT(*) AS num_txns\nFROM transactions\nWHERE narration IN ('UPI','IMPS','RTGS','NEFT')\nGROUP BY narration\nORDER BY num_txns DESC;",
+    "result": [
+      {
+        "category": "IMPS",
+        "num_txns": 272
+      },
+      {
+        "category": "UPI",
+        "num_txns": 86
+      },
+      {
+        "category": "NEFT",
+        "num_txns": 33
+      },
+      {
+        "category": "RTGS",
+        "num_txns": 21
+      }
+    ]
+  },
+  "Q3_load_amount_summary": {
+    "count": 352,
+    "mean": 4894.258522727273,
+    "median": 4707.5,
+    "std": 2914.074777775695,
+    "min": 108.0,
+    "max": 9950.0,
+    "p25": 2329.0,
+    "p50": 4707.5,
+    "p75": 7492.0,
+    "p90": 8908.900000000001,
+    "p95": 9447.3,
+    "skewness": 0.04914841843186589,
+    "kurtosis": -1.2392412021330927
+  },
+  "Q4_cohort_table": {
+    "2020-01": {
+      "2020-01": 8,
+      "2020-02": 0,
+      "2020-03": 0
+    },
+    "2020-02": {
+      "2020-01": 5,
+      "2020-02": 1,
+      "2020-03": 0
+    },
+    "2020-03": {
+      "2020-01": 8,
+      "2020-02": 0,
+      "2020-03": 1
+    },
+    "2020-04": {
+      "2020-01": 7,
+      "2020-02": 1,
+      "2020-03": 1
+    },
+    "2020-05": {
+      "2020-01": 7,
+      "2020-02": 1,
+      "2020-03": 1
+    },
+    "2020-06": {
+      "2020-01": 7,
+      "2020-02": 0,
+      "2020-03": 1
+    },
+    "2020-07": {
+      "2020-01": 8,
+      "2020-02": 1,
+      "2020-03": 1
+    }
+  },
+  "Q5_top10pct_users_by_net": {
+    "sql": "WITH net AS (\n  SELECT user_id,\n         SUM(CASE WHEN txn_type='DEBIT'  THEN txn_amt ELSE 0 END) -\n         SUM(CASE WHEN txn_type='CREDIT' THEN txn_amt ELSE 0 END) AS net_amount\n  FROM transactions\n  GROUP BY user_id\n),\nranked AS (\n  SELECT user_id, net_amount,\n         PERCENT_RANK() OVER (ORDER BY net_amount) AS pct_rank\n  FROM net\n)\nSELECT user_id, net_amount\nFROM ranked\nWHERE pct_rank >= 0.90\nORDER BY net_amount DESC;",
+    "result": [
+      {
+        "user_id": 8,
+        "net_amount": -35804
+      }
+    ]
+  },
+  "Q5_full_ranking": [
+    {
+      "user_id": 8,
+      "total_debit": 129734,
+      "total_credit": 165538,
+      "net_amount": -35804
+    },
+    {
+      "user_id": 1,
+      "total_debit": 73830,
+      "total_credit": 111143,
+      "net_amount": -37313
+    },
+    {
+      "user_id": 3,
+      "total_debit": 106386,
+      "total_credit": 146026,
+      "net_amount": -39640
+    },
+    {
+      "user_id": 10,
+      "total_debit": 94295,
+      "total_credit": 152722,
+      "net_amount": -58427
+    },
+    {
+      "user_id": 4,
+      "total_debit": 100477,
+      "total_credit": 188518,
+      "net_amount": -88041
+    },
+    {
+      "user_id": 7,
+      "total_debit": 75500,
+      "total_credit": 188696,
+      "net_amount": -113196
+    },
+    {
+      "user_id": 6,
+      "total_debit": 59334,
+      "total_credit": 176723,
+      "net_amount": -117389
+    },
+    {
+      "user_id": 9,
+      "total_debit": 58316,
+      "total_credit": 186106,
+      "net_amount": -127790
+    },
+    {
+      "user_id": 2,
+      "total_debit": 70901,
+      "total_credit": 203354,
+      "net_amount": -132453
+    },
+    {
+      "user_id": 5,
+      "total_debit": 56298,
+      "total_credit": 203953,
+      "net_amount": -147655
+    }
+  ]
+}
